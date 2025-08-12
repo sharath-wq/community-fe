@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { posts } from '@/constants';
 import Image from 'next/image';
+import Link from 'next/link';
 
 export default function QAFeedPage() {
     return (
@@ -33,10 +34,12 @@ export default function QAFeedPage() {
                             <Filter className='h-4 w-4 mr-2' />
                             Filter
                         </Button>
-                        <Button className='bg-[var(--primary-color)] hover:bg-[var(--primary-color-hover)]'>
-                            <Plus className='h-4 w-4 mr-2' />
-                            Ask Question
-                        </Button>
+                        <Link href={'/ask'}>
+                            <Button className='bg-[var(--primary-color)] hover:bg-[var(--primary-color-hover)]'>
+                                <Plus className='h-4 w-4 mr-2' />
+                                Ask Question
+                            </Button>
+                        </Link>
                     </div>
                 </div>
 
@@ -80,9 +83,11 @@ export default function QAFeedPage() {
                                     {/* Content Section */}
                                     <div className='flex-1'>
                                         <div className='flex items-start justify-between mb-3'>
-                                            <h3 className='text-lg font-semibold text-gray-900 hover:text-[var(--primary-color-hover)] cursor-pointer'>
-                                                {post.title}
-                                            </h3>
+                                            <Link href={`/question/${post.id}`}>
+                                                <h3 className='text-lg font-semibold text-gray-900 hover:text-[var(--primary-color-hover)] cursor-pointer'>
+                                                    {post.title}
+                                                </h3>
+                                            </Link>
                                             {post.hasAcceptedAnswer && (
                                                 <CheckCircle2 className='h-5 w-5 text-green-600 ml-2 flex-shrink-0' />
                                             )}

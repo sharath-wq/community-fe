@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import Image from 'next/image';
+import Link from 'next/link';
 
 const geistSans = Geist({
     variable: '--font-geist-sans',
@@ -35,15 +36,15 @@ export default function RootLayout({
                         <div className='max-w-6xl mx-auto px-4 sm:px-6 lg:px-8'>
                             <div className='flex justify-between items-center h-16'>
                                 <div className='flex items-center space-x-2 h-full w-full'>
-                                    {/* <MessageSquare className='h-8 w-8 text-blue-600' /> */}
-                                    <Image
-                                        src={'/Winlen-Logo.png'}
-                                        alt='Winlen Logo'
-                                        width={100}
-                                        height={100}
-                                        className=''
-                                    />
-                                    {/* <span className='text-xl font-bold text-gray-900'>QuestHub</span> */}
+                                    <Link href={'/'}>
+                                        <Image
+                                            src={'/Winlen-Logo.png'}
+                                            alt='Winlen Logo'
+                                            width={100}
+                                            height={100}
+                                            className=''
+                                        />
+                                    </Link>
                                 </div>
 
                                 {/* Search Bar */}

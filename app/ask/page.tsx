@@ -1,0 +1,264 @@
+'use client';
+
+import type React from 'react';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { MessageSquare, Search, ArrowLeft, Plus, X, Upload, FileText, ImageIcon, Paperclip } from 'lucide-react';
+import { useState } from 'react';
+import Link from 'next/link';
+
+export default function AskQuestionPage() {
+    const [title, setTitle] = useState('');
+    const [content, setContent] = useState('');
+    const [tagInput, setTagInput] = useState('');
+    const [tags, setTags] = useState<string[]>([]);
+    const [attachments, setAttachments] = useState<File[]>([]);
+
+    const addTag = () => {
+        if (tagInput.trim() && !tags.includes(tagInput.trim()) && tags.length < 5) {
+            setTags([...tags, tagInput.trim()]);
+            setTagInput('');
+        }
+    };
+
+    const removeTag = (tagToRemove: string) => {
+        setTags(tags.filter((tag) => tag !== tagToRemove));
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addTag();
+        }
+    };
+
+    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(e.target.files || []);
+        setAttachments([...attachments, ...files]);
+    };
+
+    const removeAttachment = (index: number) => {
+        setAttachments(attachments.filter((_, i) => i !== index));
+    };
+
+    const formatFileSize = (bytes: number) => {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return Number.parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    };
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        // Handle form submission here
+        console.log({ title, content, tags, attachments });
+    };
+
+    return (
+        <div className='min-h-screen bg-gray-50'>
+            <div className='max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
+                {/* Back Navigation */}
+                <div className='mb-6'>
+                    <Link
+                        href='/'
+                        className='flex items-center text-[var(--primary-color)] hover:text-[var(--primary-color-hover)]'
+                    >
+                        <ArrowLeft className='h-4 w-4 mr-2' />
+                        Back to Questions
+                    </Link>
+                </div>
+
+                {/* Page Header */}
+                <div className='mb-8'>
+                    <h1 className='text-3xl font-bold text-gray-900'>Ask a Question</h1>
+                    <p className='text-gray-600 mt-2'>Get help from your team by asking a clear, detailed question</p>
+                </div>
+
+                {/* Question Form */}
+                <form onSubmit={handleSubmit} className='space-y-6'>
+                    {/* Title */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className='text-lg'>Question Title</CardTitle>
+                            <p className='text-sm text-gray-600'>
+                                Be specific and imagine you're asking a question to another person
+                            </p>
+                        </CardHeader>
+                        <CardContent>
+                            <Input
+                                placeholder='e.g. How do I configure SSL certificates for staging environment?'
+                                value={title}
+                                onChange={(e) => setTitle(e.target.value)}
+                                className='text-lg'
+                                required
+                            />
+                        </CardContent>
+                    </Card>
+
+                    {/* Content */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className='text-lg'>Question Details</CardTitle>
+                            <p className='text-sm text-gray-600'>
+                                Include all the information someone would need to answer your question
+                            </p>
+                        </CardHeader>
+                        <CardContent>
+                            <Textarea
+                                placeholder="Describe your problem in detail. Include what you've tried, error messages, and any relevant context..."
+                                value={content}
+                                onChange={(e) => setContent(e.target.value)}
+                                className='min-h-[200px] text-base'
+                                required
+                            />
+                        </CardContent>
+                    </Card>
+
+                    {/* Tags */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className='text-lg'>Tags</CardTitle>
+                            <p className='text-sm text-gray-600'>
+                                Add up to 5 tags to help others find and answer your question
+                            </p>
+                        </CardHeader>
+                        <CardContent>
+                            <div className='space-y-4'>
+                                <div className='flex gap-2'>
+                                    <Input
+                                        placeholder='e.g. react, javascript, css'
+                                        value={tagInput}
+                                        onChange={(e) => setTagInput(e.target.value)}
+                                        onKeyPress={handleKeyPress}
+                                        disabled={tags.length >= 5}
+                                    />
+                                    <Button
+                                        type='button'
+                                        onClick={addTag}
+                                        disabled={!tagInput.trim() || tags.length >= 5}
+                                        variant='outline'
+                                    >
+                                        <Plus className='h-4 w-4' />
+                                    </Button>
+                                </div>
+                                {tags.length > 0 && (
+                                    <div className='flex flex-wrap gap-2'>
+                                        {tags.map((tag) => (
+                                            <Badge key={tag} variant='secondary' className='text-sm'>
+                                                {tag}
+                                                <button
+                                                    type='button'
+                                                    onClick={() => removeTag(tag)}
+                                                    className='ml-2 hover:text-red-600'
+                                                >
+                                                    <X className='h-3 w-3' />
+                                                </button>
+                                            </Badge>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    {/* Attachments */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className='text-lg'>Attachments</CardTitle>
+                            <p className='text-sm text-gray-600'>
+                                Upload images, code files, or documents to help explain your question
+                            </p>
+                        </CardHeader>
+                        <CardContent>
+                            <div className='space-y-4'>
+                                <div className='border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400 transition-colors'>
+                                    <input
+                                        type='file'
+                                        multiple
+                                        onChange={handleFileUpload}
+                                        className='hidden'
+                                        id='file-upload'
+                                        accept='image/*,.pdf,.doc,.docx,.txt,.js,.jsx,.ts,.tsx,.css,.html,.json,.xml,.sql,.py,.java,.cpp,.c,.php,.rb,.go,.rs,.swift,.kt,.scala,.sh,.yml,.yaml,.md'
+                                    />
+                                    <label htmlFor='file-upload' className='cursor-pointer'>
+                                        <Upload className='h-8 w-8 text-gray-400 mx-auto mb-2' />
+                                        <p className='text-gray-600'>
+                                            <span className='text-[var(--primary-color)] hover:text-[var(--primary-color-hover)] font-medium'>
+                                                Click to upload
+                                            </span>{' '}
+                                            or drag and drop
+                                        </p>
+                                        <p className='text-sm text-gray-500 mt-1'>
+                                            Images, documents, and code files up to 10MB each
+                                        </p>
+                                    </label>
+                                </div>
+
+                                {attachments.length > 0 && (
+                                    <div className='space-y-2'>
+                                        <h4 className='font-medium text-gray-900 flex items-center gap-2'>
+                                            <Paperclip className='h-4 w-4' />
+                                            Attached Files ({attachments.length})
+                                        </h4>
+                                        <div className='grid gap-2'>
+                                            {attachments.map((file, index) => (
+                                                <div
+                                                    key={index}
+                                                    className='flex items-center justify-between p-3 bg-gray-50 rounded-lg border'
+                                                >
+                                                    <div className='flex items-center gap-3'>
+                                                        {file.type.startsWith('image/') ? (
+                                                            <ImageIcon className='h-5 w-5 text-blue-600' />
+                                                        ) : (
+                                                            <FileText className='h-5 w-5 text-gray-600' />
+                                                        )}
+                                                        <div>
+                                                            <p className='font-medium text-gray-900 text-sm'>{file.name}</p>
+                                                            <p className='text-xs text-gray-500'>
+                                                                {formatFileSize(file.size)}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <Button
+                                                        type='button'
+                                                        variant='ghost'
+                                                        size='sm'
+                                                        onClick={() => removeAttachment(index)}
+                                                        className='text-red-600 hover:text-red-700 hover:bg-red-50'
+                                                    >
+                                                        <X className='h-4 w-4' />
+                                                    </Button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    {/* Submit Actions */}
+                    <div className='flex justify-between items-center pt-6'>
+                        <Link href='/'>
+                            <Button type='button' variant='outline'>
+                                Cancel
+                            </Button>
+                        </Link>
+                        <Button
+                            type='submit'
+                            className='bg-[var(--primary-color)] hover:bg-[var(--primary-color-hover)] text-white'
+                            disabled={!title.trim() || !content.trim()}
+                        >
+                            Post Question
+                        </Button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+}
