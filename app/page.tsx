@@ -28,8 +28,6 @@ export default function QAFeedPage() {
     const router = useRouter();
     const { openSignIn } = useClerk(); // Clerk helper
 
-    console.log('isSignedIn:', isSignedIn);
-
     const handleAskButtonClick = () => {
         // Check if the user is authenticated
         if (!isSignedIn) {

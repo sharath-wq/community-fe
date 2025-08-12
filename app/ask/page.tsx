@@ -5,17 +5,20 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Plus, X, Upload, FileText, ImageIcon, Paperclip } from 'lucide-react';
+import { ArrowLeft, Plus, X, Upload, FileText, ImageIcon, Paperclip, MessageSquare, Ban } from 'lucide-react';
 import { useState } from 'react';
 import Link from 'next/link';
 import { RichTextEditor } from '@/components/rich-text-editor';
+import { useAuth } from '@clerk/nextjs';
 
 export default function AskQuestionPage() {
+    const { isSignedIn } = useAuth();
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
     const [tagInput, setTagInput] = useState('');
     const [tags, setTags] = useState<string[]>([]);
     const [attachments, setAttachments] = useState<File[]>([]);
+    const [postType, setPostType] = useState<'question' | 'discussion' | 'announcement'>('question');
 
     const addTag = () => {
         if (tagInput.trim() && !tags.includes(tagInput.trim()) && tags.length < 5) {
@@ -55,8 +58,36 @@ export default function AskQuestionPage() {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         // Handle form submission here
-        console.log({ title, content, tags, attachments });
+        console.log(JSON.stringify({ title, content, tags, attachments }, null, 2));
     };
+
+    if (!isSignedIn) {
+        return (
+            <div className='min-h-screen bg-gray-50'>
+                <div className='flex items-center justify-center min-h-[calc(100vh-4rem)] px-4'>
+                    <div className='max-w-md w-full text-center'>
+                        <div className='mb-8'>
+                            <div className='w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6'>
+                                <Ban />
+                            </div>
+                            <h1 className='text-3xl font-bold text-gray-900 mb-3'>Access Denied</h1>
+                            <p className='text-gray-600 text-lg mb-2'>Authentication Required</p>
+                            <p className='text-gray-500'>You must be signed in to ask questions.</p>
+                        </div>
+
+                        <div className='pt-6 border-t border-gray-200'>
+                            <Link
+                                href='/'
+                                className='text-[var(--primary-color)] hover:text-[var(--primary-color-hover)] text-sm'
+                            >
+                                ← Return to Questions Feed
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className='min-h-screen bg-gray-50'>
@@ -80,6 +111,51 @@ export default function AskQuestionPage() {
 
                 {/* Question Form */}
                 <form onSubmit={handleSubmit} className='space-y-6'>
+                    {/* Post Type Selection */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className='text-lg'>Post Type</CardTitle>
+                            <p className='text-sm text-gray-600'>Select the type of post you want to create</p>
+                        </CardHeader>
+                        <CardContent>
+                            <div className='flex gap-4'>
+                                <Button
+                                    type='button'
+                                    onClick={() => setPostType('question')}
+                                    className={
+                                        postType === 'question'
+                                            ? 'bg-[var(--primary-color)] text-white hover:bg-[--primary-color-hover]'
+                                            : 'bg-gray-100 text-gray-900 hover:bg-[--primary-color-hover]'
+                                    }
+                                >
+                                    Question
+                                </Button>
+                                <Button
+                                    type='button'
+                                    onClick={() => setPostType('discussion')}
+                                    className={
+                                        postType === 'discussion'
+                                            ? 'bg-[var(--primary-color)] text-white hover:bg-[--primary-color-hover]'
+                                            : 'bg-gray-100 text-gray-900 hover:bg-[--primary-color-hover]'
+                                    }
+                                >
+                                    Discussion
+                                </Button>
+                                <Button
+                                    type='button'
+                                    onClick={() => setPostType('announcement')}
+                                    className={
+                                        postType === 'announcement'
+                                            ? 'bg-[var(--primary-color)] text-white hover:bg-[--primary-color-hover]'
+                                            : 'bg-gray-100 text-gray-900 hover:bg-[--primary-color-hover]'
+                                    }
+                                >
+                                    Announcement
+                                </Button>
+                            </div>
+                        </CardContent>
+                    </Card>
+
                     {/* Title */}
                     <Card>
                         <CardHeader>
