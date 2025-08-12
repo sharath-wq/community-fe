@@ -1,15 +1,14 @@
 'use client';
 
 import type React from 'react';
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { MessageSquare, Search, ArrowLeft, Plus, X, Upload, FileText, ImageIcon, Paperclip } from 'lucide-react';
+import { ArrowLeft, Plus, X, Upload, FileText, ImageIcon, Paperclip } from 'lucide-react';
 import { useState } from 'react';
 import Link from 'next/link';
+import { RichTextEditor } from '@/components/rich-text-editor';
 
 export default function AskQuestionPage() {
     const [title, setTitle] = useState('');
@@ -105,17 +104,12 @@ export default function AskQuestionPage() {
                         <CardHeader>
                             <CardTitle className='text-lg'>Question Details</CardTitle>
                             <p className='text-sm text-gray-600'>
-                                Include all the information someone would need to answer your question
+                                Include all the information someone would need to answer your question. Use the formatting
+                                tools to make your question clear and easy to read.
                             </p>
                         </CardHeader>
                         <CardContent>
-                            <Textarea
-                                placeholder="Describe your problem in detail. Include what you've tried, error messages, and any relevant context..."
-                                value={content}
-                                onChange={(e) => setContent(e.target.value)}
-                                className='min-h-[200px] text-base'
-                                required
-                            />
+                            <RichTextEditor value={content} onChange={(value) => setContent(value)} />
                         </CardContent>
                     </Card>
 
@@ -171,7 +165,7 @@ export default function AskQuestionPage() {
                         <CardHeader>
                             <CardTitle className='text-lg'>Attachments</CardTitle>
                             <p className='text-sm text-gray-600'>
-                                Upload images, code files, or documents to help explain your question
+                                Upload images, documents, and code files to help explain your question
                             </p>
                         </CardHeader>
                         <CardContent>

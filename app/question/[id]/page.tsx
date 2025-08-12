@@ -292,7 +292,7 @@ export default function QuestionPage({ params }: { params: { id: string } }) {
                                     <Plus className='h-4 w-4 mr-2' />
                                     Add Attachment
                                 </Button>
-                                <Button className='bg-blue-600 hover:bg-blue-700'>
+                                <Button className='bg-[var(--primary-color)] hover:bg-[var(--primary-color-hover)] text-white'>
                                     <Send className='h-4 w-4 mr-2' />
                                     Post Answer
                                 </Button>
