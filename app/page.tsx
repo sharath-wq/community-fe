@@ -1,3 +1,5 @@
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -18,8 +20,27 @@ import {
 import { posts } from '@/constants';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useAuth, useClerk } from '@clerk/nextjs';
+import { useRouter } from 'next/navigation';
 
 export default function QAFeedPage() {
+    const { isSignedIn } = useAuth();
+    const router = useRouter();
+    const { openSignIn } = useClerk(); // Clerk helper
+
+    console.log('isSignedIn:', isSignedIn);
+
+    const handleAskButtonClick = () => {
+        // Check if the user is authenticated
+        if (!isSignedIn) {
+            // Redirect to login page if not authenticated
+            openSignIn();
+        } else {
+            // Redirect to the ask question page if authenticated
+            router.push('/ask');
+        }
+    };
+
     return (
         <div className='min-h-screen bg-gray-50'>
             <div className='max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
@@ -34,12 +55,13 @@ export default function QAFeedPage() {
                             <Filter className='h-4 w-4 mr-2' />
                             Filter
                         </Button>
-                        <Link href={'/ask'}>
-                            <Button className='bg-[var(--primary-color)] hover:bg-[var(--primary-color-hover)]'>
-                                <Plus className='h-4 w-4 mr-2' />
-                                Ask Question
-                            </Button>
-                        </Link>
+                        <Button
+                            onClick={handleAskButtonClick}
+                            className='bg-[var(--primary-color)] hover:bg-[var(--primary-color-hover)]'
+                        >
+                            <Plus className='h-4 w-4 mr-2' />
+                            Ask Question
+                        </Button>
                     </div>
                 </div>
 
