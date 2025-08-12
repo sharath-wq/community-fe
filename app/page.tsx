@@ -33,7 +33,7 @@ export default function QAFeedPage() {
                             <Filter className='h-4 w-4 mr-2' />
                             Filter
                         </Button>
-                        <Button className='bg-blue-600 hover:bg-blue-700'>
+                        <Button className='bg-[var(--primary-color)] hover:bg-[var(--primary-color-hover)]'>
                             <Plus className='h-4 w-4 mr-2' />
                             Ask Question
                         </Button>
@@ -80,7 +80,7 @@ export default function QAFeedPage() {
                                     {/* Content Section */}
                                     <div className='flex-1'>
                                         <div className='flex items-start justify-between mb-3'>
-                                            <h3 className='text-lg font-semibold text-gray-900 hover:text-blue-600 cursor-pointer'>
+                                            <h3 className='text-lg font-semibold text-gray-900 hover:text-[var(--primary-color-hover)] cursor-pointer'>
                                                 {post.title}
                                             </h3>
                                             {post.hasAcceptedAnswer && (

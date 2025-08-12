@@ -56,19 +56,23 @@ export default function RootLayout({
                                         />
                                     </div>
                                 </div>
-                                <SignedOut>
-                                    <SignInButton>
-                                        <Button variant='ghost' className='text-gray-600'>
-                                            Sign In
-                                        </Button>
-                                    </SignInButton>
-                                    <SignUpButton>
-                                        <Button className='bg-blue-600 hover:bg-blue-700'>Sign Up</Button>
-                                    </SignUpButton>
-                                </SignedOut>
-                                <SignedIn>
-                                    <UserButton />
-                                </SignedIn>
+                                <div className='flex items-center space-x-4'>
+                                    <SignedOut>
+                                        <SignInButton>
+                                            <Button variant='ghost' className='text-gray-600'>
+                                                Sign In
+                                            </Button>
+                                        </SignInButton>
+                                        <SignUpButton>
+                                            <Button className='bg-[var(--primary-color)] hover:bg-[var(--primary-color-hover)]'>
+                                                Sign Up
+                                            </Button>
+                                        </SignUpButton>
+                                    </SignedOut>
+                                    <SignedIn>
+                                        <UserButton />
+                                    </SignedIn>
+                                </div>
                             </div>
                         </div>
                     </header>
