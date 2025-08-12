@@ -10,9 +10,10 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { RichTextEditor } from '@/components/rich-text-editor';
 import { useAuth } from '@clerk/nextjs';
+import axios from 'axios';
 
 export default function AskQuestionPage() {
-    const { isSignedIn } = useAuth();
+    const { isSignedIn, getToken } = useAuth();
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
     const [tagInput, setTagInput] = useState('');
@@ -55,10 +56,29 @@ export default function AskQuestionPage() {
         return Number.parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        // Handle form submission here
-        console.log(JSON.stringify({ title, content, tags, attachments }, null, 2));
+
+        const formData = new FormData();
+        formData.append('title', title);
+        formData.append('content', content);
+        tags.forEach((tag) => formData.append('tags', tag));
+        attachments.forEach((file) => formData.append('attachments', file));
+
+        try {
+            const token = await getToken(); // Or from your auth provider
+
+            const { data } = await axios.post(`http://localhost:3001/posts`, formData, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+
+            console.log('Post created:', data);
+        } catch (err) {
+            console.error('Upload failed:', err);
+        }
     };
 
     if (!isSignedIn) {
