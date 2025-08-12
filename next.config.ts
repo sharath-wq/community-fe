@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
             bodySizeLimit: '10mb', // Set the body size limit for server actions
         },
     },
+    images: {
+        domains: ['res.cloudinary.com'],
+    },
 };
 
 export default nextConfig;

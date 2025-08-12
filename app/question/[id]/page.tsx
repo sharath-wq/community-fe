@@ -4,11 +4,8 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
 import {
-    MessageSquare,
     ChevronUp,
     ChevronDown,
-    Search,
-    ArrowLeft,
     Clock,
     CheckCircle2,
     MessageCircle,
@@ -19,11 +16,29 @@ import {
     Send,
     Plus,
 } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import Link from 'next/link';
 import { answers, questionData } from '@/constants';
+import { Post } from '@/types';
+import { formatBytes } from '@/lib/utils';
 
-export default function QuestionPage({ params }: { params: { id: string } }) {
+async function getPost(id: string) {
+    const res = await fetch(`http://localhost:3001/posts/${id}`, {
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store', // optional: ensures fresh data
+    });
+
+    if (!res.ok) throw new Error('Failed to fetch post');
+
+    const data = await res.json();
+
+    console.log('Fetched post:', data);
+    console.log('attachments:', data.data.attachments);
+
+    return data.data as Post;
+}
+
+export default async function QuestionPage({ params }: { params: Promise<{ id: string }> }) {
+    const { id } = await params;
+    const post = await getPost(id);
     return (
         <div className='min-h-screen bg-gray-50'>
             <div className='max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
@@ -36,96 +51,104 @@ export default function QuestionPage({ params }: { params: { id: string } }) {
                                 <Button variant='ghost' size='sm' className='p-2 h-10 w-10'>
                                     <ChevronUp className='h-5 w-5' />
                                 </Button>
-                                <span className='text-2xl font-bold text-gray-700'>{questionData.votes}</span>
+                                <span className='text-2xl font-bold text-gray-700'>{post && post.votes}</span>
                                 <Button variant='ghost' size='sm' className='p-2 h-10 w-10'>
                                     <ChevronDown className='h-5 w-5' />
                                 </Button>
-                                {questionData.hasAcceptedAnswer && <CheckCircle2 className='h-6 w-6 text-green-600 mt-2' />}
+                                {post && post.hasAcceptedAnswer && <CheckCircle2 className='h-6 w-6 text-green-600 mt-2' />}
                             </div>
 
                             {/* Content Section */}
                             <div className='flex-1'>
-                                <h1 className='text-2xl font-bold text-gray-900 mb-4'>{questionData.title}</h1>
+                                <h1 className='text-2xl font-bold text-gray-900 mb-4'>{post && post.title}</h1>
 
                                 <div className='prose max-w-none mb-6'>
-                                    <p className='text-gray-700 whitespace-pre-line'>{questionData.content}</p>
+                                    <div
+                                        className='text-gray-700 whitespace-pre-line'
+                                        suppressHydrationWarning
+                                        dangerouslySetInnerHTML={{ __html: post.content }}
+                                    />
                                 </div>
 
                                 {/* Attachments */}
-                                {questionData.attachments && questionData.attachments.length > 0 && (
+                                {post && post.attachments && post && post.attachments.length > 0 && (
                                     <div className='mb-6'>
                                         <div className='flex items-center gap-2 mb-4'>
                                             <Paperclip className='h-4 w-4 text-gray-500' />
                                             <span className='text-sm font-medium text-gray-700'>
-                                                {questionData.attachments.length} attachment
-                                                {questionData.attachments.length > 1 ? 's' : ''}
+                                                {post && post.attachments.length} attachment
+                                                {post && post.attachments.length > 1 ? 's' : ''}
                                             </span>
                                         </div>
                                         <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
-                                            {questionData.attachments.map((attachment, index) => (
-                                                <div
-                                                    key={index}
-                                                    className='border rounded-lg p-4 bg-gray-50 hover:bg-gray-100 transition-colors'
-                                                >
-                                                    {attachment.type === 'image' ? (
-                                                        <div className='space-y-3'>
-                                                            <img
-                                                                src={attachment.url || '/placeholder.svg'}
-                                                                alt={attachment.name}
-                                                                className='w-full h-32 object-cover rounded border'
-                                                            />
+                                            {post &&
+                                                post.attachments.map((attachment, index) => (
+                                                    <div
+                                                        key={index}
+                                                        className='border rounded-lg p-4 bg-gray-50 hover:bg-gray-100 transition-colors'
+                                                    >
+                                                        {attachment.type === 'image' ? (
+                                                            <div className='space-y-3'>
+                                                                <img
+                                                                    src={attachment.url || '/placeholder.svg'}
+                                                                    alt={attachment.name}
+                                                                    className='w-full h-32 object-cover rounded border'
+                                                                />
+                                                                <div className='flex items-center justify-between'>
+                                                                    <div className='flex items-center gap-2 min-w-0'>
+                                                                        <ImageIcon className='h-4 w-4 text-blue-600 flex-shrink-0' />
+                                                                        <span className='text-sm font-medium text-gray-700 truncate'>
+                                                                            {attachment.name}
+                                                                        </span>
+                                                                    </div>
+                                                                    <Button
+                                                                        variant='ghost'
+                                                                        size='sm'
+                                                                        className='p-1 h-8 w-8 flex-shrink-0'
+                                                                    >
+                                                                        <Download className='h-4 w-4' />
+                                                                    </Button>
+                                                                </div>
+                                                                <div className='text-xs text-gray-500'>
+                                                                    {formatBytes(+attachment.size)}
+                                                                </div>
+                                                            </div>
+                                                        ) : (
                                                             <div className='flex items-center justify-between'>
-                                                                <div className='flex items-center gap-2 min-w-0'>
-                                                                    <ImageIcon className='h-4 w-4 text-blue-600 flex-shrink-0' />
-                                                                    <span className='text-sm font-medium text-gray-700 truncate'>
-                                                                        {attachment.name}
-                                                                    </span>
+                                                                <div className='flex items-center gap-3 min-w-0'>
+                                                                    <FileText className='h-5 w-5 text-gray-600 flex-shrink-0' />
+                                                                    <div className='min-w-0'>
+                                                                        <div className='text-sm font-medium text-gray-700 truncate'>
+                                                                            {attachment.name}
+                                                                        </div>
+                                                                        <div className='text-xs text-gray-500'>
+                                                                            {attachment.size}
+                                                                        </div>
+                                                                    </div>
                                                                 </div>
                                                                 <Button
                                                                     variant='ghost'
                                                                     size='sm'
-                                                                    className='p-1 h-8 w-8 flex-shrink-0'
+                                                                    className='p-2 h-8 w-8 flex-shrink-0'
                                                                 >
                                                                     <Download className='h-4 w-4' />
                                                                 </Button>
                                                             </div>
-                                                            <div className='text-xs text-gray-500'>{attachment.size}</div>
-                                                        </div>
-                                                    ) : (
-                                                        <div className='flex items-center justify-between'>
-                                                            <div className='flex items-center gap-3 min-w-0'>
-                                                                <FileText className='h-5 w-5 text-gray-600 flex-shrink-0' />
-                                                                <div className='min-w-0'>
-                                                                    <div className='text-sm font-medium text-gray-700 truncate'>
-                                                                        {attachment.name}
-                                                                    </div>
-                                                                    <div className='text-xs text-gray-500'>
-                                                                        {attachment.size}
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <Button
-                                                                variant='ghost'
-                                                                size='sm'
-                                                                className='p-2 h-8 w-8 flex-shrink-0'
-                                                            >
-                                                                <Download className='h-4 w-4' />
-                                                            </Button>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            ))}
+                                                        )}
+                                                    </div>
+                                                ))}
                                         </div>
                                     </div>
                                 )}
 
                                 {/* Tags */}
                                 <div className='flex flex-wrap gap-2 mb-6'>
-                                    {questionData.tags.map((tag) => (
-                                        <Badge key={tag} variant='secondary' className='text-sm px-3 py-1'>
-                                            {tag}
-                                        </Badge>
-                                    ))}
+                                    {post &&
+                                        post.tags.map((tag) => (
+                                            <Badge key={tag} variant='secondary' className='text-sm px-3 py-1'>
+                                                {tag}
+                                            </Badge>
+                                        ))}
                                 </div>
 
                                 {/* Question Meta */}
@@ -133,11 +156,11 @@ export default function QuestionPage({ params }: { params: { id: string } }) {
                                     <div className='flex items-center space-x-4 text-sm text-gray-500'>
                                         <div className='flex items-center space-x-1'>
                                             <MessageCircle className='h-4 w-4' />
-                                            <span>{questionData.answers} answers</span>
+                                            <span>{post && post.answers} answers</span>
                                         </div>
                                         <div className='flex items-center space-x-1'>
                                             <Clock className='h-4 w-4' />
-                                            <span>{questionData.timestamp}</span>
+                                            <span>{post && post.timestamp}</span>
                                         </div>
                                     </div>
 
@@ -145,19 +168,20 @@ export default function QuestionPage({ params }: { params: { id: string } }) {
                                     <div className='flex items-center space-x-3'>
                                         <Avatar className='h-10 w-10'>
                                             <AvatarImage
-                                                src={questionData.author.avatar || '/placeholder.svg'}
-                                                alt={questionData.author.name}
+                                                src={(post && post.author.avatar) || '/placeholder.svg'}
+                                                alt={post && post.author.name}
                                             />
                                             <AvatarFallback>
-                                                {questionData.author.name
-                                                    .split(' ')
-                                                    .map((n) => n[0])
-                                                    .join('')}
+                                                {post &&
+                                                    post.author.name
+                                                        ?.split(' ')
+                                                        ?.map((n) => n[0])
+                                                        ?.join('')}
                                             </AvatarFallback>
                                         </Avatar>
                                         <div className='text-sm'>
-                                            <div className='font-medium text-gray-900'>{questionData.author.name}</div>
-                                            <div className='text-gray-500'>{questionData.author.role}</div>
+                                            <div className='font-medium text-gray-900'>{post && post.author.name}</div>
+                                            <div className='text-gray-500'>{post && post.author.role}</div>
                                         </div>
                                     </div>
                                 </div>
