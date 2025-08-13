@@ -25,7 +25,6 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Post } from '@/types';
 import axios from 'axios';
-import parse from 'html-react-parser';
 import { formatBytes } from '@/lib/utils';
 
 export default function QAFeedPage() {
@@ -49,6 +48,58 @@ export default function QAFeedPage() {
             setPosts(response.data.data); // or response.data.data if API wraps the data
         } catch (error) {
             console.error('Error fetching posts:', error);
+        }
+    };
+
+    const handleUpVote = async (postId: string) => {
+        console.log('Upvoting post:', postId);
+
+        if (!isSignedIn) {
+            openSignIn();
+            return;
+        }
+        try {
+            const token = await getToken({ template: 'default' });
+            await axios.post(
+                `http://localhost:3001/posts/${postId}/vote`,
+                {
+                    direction: 'up',
+                },
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                }
+            );
+            // Optionally, refetch posts or update state to reflect the new vote
+            fetchPosts();
+        } catch (error) {
+            console.error('Error upvoting post:', error);
+        }
+    };
+
+    const handleDownVote = async (postId: string) => {
+        if (!isSignedIn) {
+            openSignIn();
+            return;
+        }
+        try {
+            const token = await getToken();
+            await axios.post(
+                `http://localhost:3001/posts/${postId}/vote`,
+                {
+                    direction: 'down',
+                },
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                }
+            );
+            // Optionally, refetch posts or update state to reflect the new vote
+            fetchPosts();
+        } catch (error) {
+            console.error('Error upvoting post:', error);
         }
     };
 
@@ -120,11 +171,21 @@ export default function QAFeedPage() {
                                     <div className='flex space-x-4'>
                                         {/* Voting Section */}
                                         <div className='flex flex-col items-center space-y-1 min-w-[60px]'>
-                                            <Button variant='ghost' size='sm' className='p-1 h-8 w-8'>
+                                            <Button
+                                                onClick={() => handleUpVote(post.id)}
+                                                variant='ghost'
+                                                size='sm'
+                                                className='p-1 h-8 w-8'
+                                            >
                                                 <ChevronUp className='h-4 w-4' />
                                             </Button>
                                             <span className='text-lg font-semibold text-gray-700'>{post.votes}</span>
-                                            <Button variant='ghost' size='sm' className='p-1 h-8 w-8'>
+                                            <Button
+                                                onClick={() => handleDownVote(post.id)}
+                                                variant='ghost'
+                                                size='sm'
+                                                className='p-1 h-8 w-8'
+                                            >
                                                 <ChevronDown className='h-4 w-4' />
                                             </Button>
                                         </div>
