@@ -17,12 +17,27 @@ import {
     Search,
     File,
     FileSpreadsheet,
+    MoreHorizontal,
+    Bookmark,
+    Share,
+    Edit,
+    Flag,
+    Trash2,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useState, useCallback, useMemo, memo } from 'react';
 import { Post } from '@/types';
 import { formatBytes } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from './ui/dropdown-menu';
+import { useClerk } from '@clerk/nextjs';
+import { auth } from '@clerk/nextjs/server';
 
 // Helper function to check if file type is an image
 const isImageType = (type: string) => {
@@ -117,6 +132,7 @@ interface PostCardProps {
     showAuthor?: boolean;
     isDetailed?: boolean;
     votingSize?: 'sm' | 'lg';
+    userId?: string | null;
 }
 
 // Memoized post card component
@@ -129,9 +145,13 @@ const PostCard = memo(
         showAuthor = true,
         isDetailed = false,
         votingSize = 'sm',
+        userId,
     }: PostCardProps) => {
         const handleUpVote = useCallback(() => onUpVote?.(post.id), [onUpVote, post.id]);
         const handleDownVote = useCallback(() => onDownVote?.(post.id), [onDownVote, post.id]);
+
+        console.log('post', post);
+        console.log('userId', userId);
 
         const typeColor = useMemo(() => getTypeColor(post.type), [post.type]);
         const authorInitials = useMemo(
@@ -227,6 +247,44 @@ const PostCard = memo(
                                 </div>
                                 {!isDetailed && post.hasAcceptedAnswer && (
                                     <CheckCircle2 className='h-5 w-5 text-green-600 ml-2 flex-shrink-0' />
+                                )}
+                                {/* Actions */}
+                                {userId && (
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant='ghost' size='sm' className='h-8 w-8 p-0'>
+                                                <MoreHorizontal className='h-4 w-4' />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align='end' className='w-48'>
+                                            <DropdownMenuItem>
+                                                <Bookmark className='h-4 w-4 mr-2' />
+                                                Save Post
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem>
+                                                <Share className='h-4 w-4 mr-2' />
+                                                Share
+                                            </DropdownMenuItem>
+                                            <DropdownMenuSeparator />
+                                            {userId === post.author.clerkId && (
+                                                <DropdownMenuItem>
+                                                    <Edit className='h-4 w-4 mr-2' />
+                                                    Edit Post
+                                                </DropdownMenuItem>
+                                            )}
+                                            <DropdownMenuSeparator />
+                                            <DropdownMenuItem className='text-red-600'>
+                                                <Flag className='h-4 w-4 mr-2' />
+                                                Report Post
+                                            </DropdownMenuItem>
+                                            {userId === post.author.clerkId && (
+                                                <DropdownMenuItem className='text-red-600'>
+                                                    <Trash2 className='h-4 w-4 mr-2' />
+                                                    Delete Post
+                                                </DropdownMenuItem>
+                                            )}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
                                 )}
                             </div>
 

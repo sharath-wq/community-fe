@@ -15,6 +15,7 @@ export interface Author {
     name: string;
     avatar: string;
     role: UserRole;
+    clerkId: string;
 }
 
 export interface Post {

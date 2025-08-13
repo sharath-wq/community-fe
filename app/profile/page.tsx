@@ -46,8 +46,6 @@ export default async function ProfilePage() {
     const userPosts = await getPostByUserId();
     const user = await getUser();
 
-    console.log('User Posts:', userPosts);
-
     return (
         <div className='min-h-screen bg-gray-50'>
             <div className='max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
@@ -101,7 +99,7 @@ export default async function ProfilePage() {
                         <PostCard
                             key={post.id}
                             post={post}
-                            showAuthor={false} // Don't show author since it's the profile owner
+                            showAuthor={false}
                             isDetailed={false}
                             votingSize='sm'
                             // No voting handlers since this is profile view (read-only)

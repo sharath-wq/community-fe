@@ -14,9 +14,6 @@ async function getPost(id: string) {
 
     const data = await res.json();
 
-    console.log('Fetched post:', data);
-    console.log('attachments:', data.data.attachments);
-
     return data.data as Post;
 }
 
@@ -29,13 +26,7 @@ export default async function QuestionPage({ params }: { params: Promise<{ id: s
             <div className='max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
                 {/* Question Card - Using PostCard with detailed view */}
                 <div className='mb-8'>
-                    <PostCard
-                        post={post}
-                        showAuthor={true}
-                        isDetailed={true}
-                        votingSize='lg'
-                        // No voting handlers for server component - would need to be implemented with server actions
-                    />
+                    <PostCard post={post} showAuthor={true} isDetailed={true} votingSize='lg' />
                 </div>
 
                 {/* Answers Section */}

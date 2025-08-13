@@ -19,7 +19,7 @@ const axiosInstance = axios.create({
 });
 
 export default function QAFeedPage() {
-    const { isSignedIn, getToken } = useAuth();
+    const { isSignedIn, getToken, userId } = useAuth();
     const router = useRouter();
     const { openSignIn } = useClerk();
     const [posts, setPosts] = useState<Post[]>([]);
@@ -145,6 +145,7 @@ export default function QAFeedPage() {
                                 showAuthor={true}
                                 isDetailed={false}
                                 votingSize='sm'
+                                userId={userId || null}
                             />
                         ))}
                 </div>
