@@ -42,6 +42,19 @@ export default function AskQuestionPage() {
         }
     };
 
+    const getFileIcon = (file: File) => {
+        if (file.type.startsWith('image/')) return ImageIcon;
+        if (file.type === 'application/pdf') return FileText;
+        if (file.type.includes('document') || file.type.includes('word')) return FileText;
+        if (file.type.includes('spreadsheet') || file.type.includes('excel')) return FileText;
+        if (file.type.includes('text') || file.name.endsWith('.txt')) return FileText;
+        return Paperclip;
+    };
+
+    const createPreviewUrl = (file: File) => {
+        return URL.createObjectURL(file);
+    };
+
     const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(e.target.files || []);
         setAttachments([...attachments, ...files]);
@@ -295,7 +308,7 @@ export default function AskQuestionPage() {
                                     <label htmlFor='file-upload' className='cursor-pointer'>
                                         <Upload className='h-8 w-8 text-gray-400 mx-auto mb-2' />
                                         <p className='text-gray-600'>
-                                            <span className='text-[var(--primary-color)] hover:text-[var(--primary-color-hover)] font-medium'>
+                                            <span className='text-blue-600 hover:text-blue-700 font-medium'>
                                                 Click to upload
                                             </span>{' '}
                                             or drag and drop
@@ -307,41 +320,97 @@ export default function AskQuestionPage() {
                                 </div>
 
                                 {attachments.length > 0 && (
-                                    <div className='space-y-2'>
+                                    <div className='space-y-4'>
                                         <h4 className='font-medium text-gray-900 flex items-center gap-2'>
                                             <Paperclip className='h-4 w-4' />
                                             Attached Files ({attachments.length})
                                         </h4>
-                                        <div className='grid gap-2'>
-                                            {attachments.map((file, index) => (
-                                                <div
-                                                    key={index}
-                                                    className='flex items-center justify-between p-3 bg-gray-50 rounded-lg border'
-                                                >
-                                                    <div className='flex items-center gap-3'>
-                                                        {file.type.startsWith('image/') ? (
-                                                            <ImageIcon className='h-5 w-5 text-blue-600' />
+                                        <div className='grid gap-4'>
+                                            {attachments.map((file, index) => {
+                                                const FileIcon = getFileIcon(file);
+                                                const isImage = file.type.startsWith('image/');
+
+                                                return (
+                                                    <div key={index} className='border rounded-lg overflow-hidden bg-white'>
+                                                        {isImage ? (
+                                                            // Image preview with thumbnail
+                                                            <div className='flex gap-4 p-4'>
+                                                                <div className='flex-shrink-0'>
+                                                                    <img
+                                                                        src={createPreviewUrl(file) || '/placeholder.svg'}
+                                                                        alt={file.name}
+                                                                        className='w-20 h-20 object-cover rounded-lg border'
+                                                                    />
+                                                                </div>
+                                                                <div className='flex-1 min-w-0'>
+                                                                    <div className='flex items-start justify-between'>
+                                                                        <div>
+                                                                            <p className='font-medium text-gray-900 text-sm truncate'>
+                                                                                {file.name}
+                                                                            </p>
+                                                                            <p className='text-xs text-gray-500 mt-1'>
+                                                                                {formatFileSize(file.size)}
+                                                                            </p>
+                                                                            <div className='flex items-center gap-1 mt-2'>
+                                                                                <ImageIcon className='h-3 w-3 text-green-600' />
+                                                                                <span className='text-xs text-green-600 font-medium'>
+                                                                                    Image Preview
+                                                                                </span>
+                                                                            </div>
+                                                                        </div>
+                                                                        <Button
+                                                                            type='button'
+                                                                            variant='ghost'
+                                                                            size='sm'
+                                                                            onClick={() => removeAttachment(index)}
+                                                                            className='text-red-600 hover:text-red-700 hover:bg-red-50 flex-shrink-0'
+                                                                        >
+                                                                            <X className='h-4 w-4' />
+                                                                        </Button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
                                                         ) : (
-                                                            <FileText className='h-5 w-5 text-gray-600' />
+                                                            // File preview with icon
+                                                            <div className='flex items-center gap-4 p-4'>
+                                                                <div className='flex-shrink-0 w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center'>
+                                                                    <FileIcon className='h-6 w-6 text-gray-600' />
+                                                                </div>
+                                                                <div className='flex-1 min-w-0'>
+                                                                    <p className='font-medium text-gray-900 text-sm truncate'>
+                                                                        {file.name}
+                                                                    </p>
+                                                                    <p className='text-xs text-gray-500 mt-1'>
+                                                                        {formatFileSize(file.size)}
+                                                                    </p>
+                                                                    <div className='flex items-center gap-1 mt-2'>
+                                                                        <FileText className='h-3 w-3 text-blue-600' />
+                                                                        <span className='text-xs text-blue-600 font-medium'>
+                                                                            {file.type.includes('pdf')
+                                                                                ? 'PDF Document'
+                                                                                : file.type.includes('document') ||
+                                                                                  file.type.includes('word')
+                                                                                ? 'Word Document'
+                                                                                : file.type.includes('text')
+                                                                                ? 'Text File'
+                                                                                : 'Document'}
+                                                                        </span>
+                                                                    </div>
+                                                                </div>
+                                                                <Button
+                                                                    type='button'
+                                                                    variant='ghost'
+                                                                    size='sm'
+                                                                    onClick={() => removeAttachment(index)}
+                                                                    className='text-red-600 hover:text-red-700 hover:bg-red-50 flex-shrink-0'
+                                                                >
+                                                                    <X className='h-4 w-4' />
+                                                                </Button>
+                                                            </div>
                                                         )}
-                                                        <div>
-                                                            <p className='font-medium text-gray-900 text-sm'>{file.name}</p>
-                                                            <p className='text-xs text-gray-500'>
-                                                                {formatFileSize(file.size)}
-                                                            </p>
-                                                        </div>
                                                     </div>
-                                                    <Button
-                                                        type='button'
-                                                        variant='ghost'
-                                                        size='sm'
-                                                        onClick={() => removeAttachment(index)}
-                                                        className='text-red-600 hover:text-red-700 hover:bg-red-50'
-                                                    >
-                                                        <X className='h-4 w-4' />
-                                                    </Button>
-                                                </div>
-                                            ))}
+                                                );
+                                            })}
                                         </div>
                                     </div>
                                 )}

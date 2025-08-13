@@ -2,7 +2,7 @@ export type PostType = 'question' | 'discussion' | 'announcement';
 export type UserRole = 'user' | 'admin';
 
 export interface Attachment {
-    type: 'image' | 'video' | 'file';
+    type: string;
     name: string;
     url: string;
     size: string;
