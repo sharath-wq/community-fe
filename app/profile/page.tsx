@@ -115,11 +115,13 @@ export default async function ProfilePage() {
                 </div>
 
                 {/* Load More */}
-                <div className='text-center mt-8'>
-                    <Button variant='outline' size='lg'>
-                        Load More Posts
-                    </Button>
-                </div>
+                {userPosts.length && (
+                    <div className='text-center mt-8'>
+                        <Button variant='outline' size='lg'>
+                            Load More Posts
+                        </Button>
+                    </div>
+                )}
             </div>
         </div>
     );

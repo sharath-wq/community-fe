@@ -211,11 +211,13 @@ export default function QAFeedPage() {
                 </div>
 
                 {/* Load More */}
-                <div className='text-center mt-8'>
-                    <Button variant='outline' size='lg'>
-                        Load More Questions
-                    </Button>
-                </div>
+                {posts.length > 0 && (
+                    <div className='text-center mt-8'>
+                        <Button variant='outline' size='lg'>
+                            Load More Questions
+                        </Button>
+                    </div>
+                )}
             </div>
         </div>
     );
