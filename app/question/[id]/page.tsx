@@ -3,6 +3,7 @@ import { answers } from '@/constants';
 import PostCard from '@/components/PostCard'; // Import reusable components
 import AnswerCard from '@/components/AnswerCard';
 import AnswerForm from '@/components/AnswerForm';
+import { auth } from '@clerk/nextjs/server';
 
 async function getPost(id: string) {
     const res = await fetch(`http://localhost:3001/posts/${id}`, {
@@ -20,13 +21,14 @@ async function getPost(id: string) {
 export default async function QuestionPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
     const post = await getPost(id);
+    const { userId } = await auth();
 
     return (
         <div className='min-h-screen bg-gray-50'>
             <div className='max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
                 {/* Question Card - Using PostCard with detailed view */}
                 <div className='mb-8'>
-                    <PostCard post={post} showAuthor={true} isDetailed={true} votingSize='lg' />
+                    <PostCard post={post} showAuthor={true} isDetailed={true} votingSize='lg' userId={userId} />
                 </div>
 
                 {/* Answers Section */}

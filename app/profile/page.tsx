@@ -1,10 +1,11 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Filter, Calendar } from 'lucide-react';
+import { Filter, Calendar, Ban, Link } from 'lucide-react';
 import { Post } from '@/types';
 import { auth } from '@clerk/nextjs/server';
 import PostCard from '@/components/PostCard'; // Import the reusable component
+import NotAuthorized from '@/components/NotAuthorized';
 
 async function getPostByUserId() {
     const { getToken } = await auth();
@@ -24,8 +25,8 @@ async function getPostByUserId() {
     return data.data as Post[];
 }
 
-async function getUser() {
-    const { userId, getToken } = await auth();
+async function getUser(userId: string) {
+    const { getToken } = await auth();
     const token = await getToken({ template: 'default' });
 
     const res = await fetch(`http://localhost:3001/users/${userId}`, {
@@ -43,8 +44,14 @@ async function getUser() {
 }
 
 export default async function ProfilePage() {
+    const { userId } = await auth();
+
+    if (!userId) {
+        return <NotAuthorized />;
+    }
+
     const userPosts = await getPostByUserId();
-    const user = await getUser();
+    const user = await getUser(userId);
 
     return (
         <div className='min-h-screen bg-gray-50'>
