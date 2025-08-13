@@ -25,6 +25,7 @@ import { useEffect, useState } from 'react';
 import { Post } from '@/types';
 import axios from 'axios';
 import { formatBytes } from '@/lib/utils';
+import { toast } from 'sonner';
 
 const getTypeColor = (type: string) => {
     switch (type) {
@@ -83,8 +84,14 @@ export default function QAFeedPage() {
             );
             // Optionally, refetch posts or update state to reflect the new vote
             fetchPosts();
-        } catch (error) {
+            toast.success('Post upvoted successfully!', {
+                description: 'Your vote has been recorded.',
+            });
+        } catch (error: any) {
             console.error('Error upvoting post:', error);
+            toast.error('Failed to upvote the post. Please try again.', {
+                description: error.response?.data?.message || 'An unexpected error occurred.',
+            });
         }
     };
 
@@ -108,8 +115,14 @@ export default function QAFeedPage() {
             );
             // Optionally, refetch posts or update state to reflect the new vote
             fetchPosts();
-        } catch (error) {
+            toast.success('Post downvoted successfully!', {
+                description: 'Your vote has been recorded.',
+            });
+        } catch (error: any) {
             console.error('Error upvoting post:', error);
+            toast.error('Failed to downvote the post. Please try again.', {
+                description: error.response?.data?.message || 'An unexpected error occurred.',
+            });
         }
     };
 
@@ -125,6 +138,17 @@ export default function QAFeedPage() {
         } else {
             // Redirect to the ask question page if authenticated
             router.push('/ask');
+        }
+    };
+
+    const handleProfileClick = () => {
+        // Check if the user is authenticated
+        if (!isSignedIn) {
+            // Redirect to login page if not authenticated
+            openSignIn();
+        } else {
+            // Redirect to the profile page if authenticated
+            router.push('/profile');
         }
     };
 
@@ -218,7 +242,9 @@ export default function QAFeedPage() {
                                                                 key={index}
                                                                 className='border rounded-lg p-3 bg-gray-50 hover:bg-gray-100 transition-colors'
                                                             >
-                                                                {attachment.type === 'image' ? (
+                                                                {['jpeg', 'jpg', 'png', 'gif', 'webp'].includes(
+                                                                    attachment.type
+                                                                ) ? (
                                                                     <div className='space-y-2'>
                                                                         <Image
                                                                             src={attachment.url || '/placeholder.svg'}
@@ -297,7 +323,10 @@ export default function QAFeedPage() {
                                                 </div>
 
                                                 {/* Author Info */}
-                                                <Link href={'/profile'} className='flex items-center space-x-2'>
+                                                <div
+                                                    onClick={() => handleProfileClick()}
+                                                    className='flex items-center space-x-2'
+                                                >
                                                     <Avatar className='h-8 w-8'>
                                                         <AvatarImage
                                                             src={post.author.avatar || '/placeholder.svg'}
@@ -314,7 +343,7 @@ export default function QAFeedPage() {
                                                         <div className='font-medium text-gray-900'>{post.author.name}</div>
                                                         <div className='text-gray-500'>{post.author.role}</div>
                                                     </div>
-                                                </Link>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

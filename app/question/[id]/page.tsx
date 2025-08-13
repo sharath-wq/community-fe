@@ -87,7 +87,7 @@ export default async function QuestionPage({ params }: { params: Promise<{ id: s
                                                         key={index}
                                                         className='border rounded-lg p-4 bg-gray-50 hover:bg-gray-100 transition-colors'
                                                     >
-                                                        {attachment.type === 'image' ? (
+                                                        {['jpeg', 'jpg', 'png', 'gif', 'webp'].includes(attachment.type) ? (
                                                             <div className='space-y-3'>
                                                                 <img
                                                                     src={attachment.url || '/placeholder.svg'}

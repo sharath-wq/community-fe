@@ -174,7 +174,9 @@ export default async function ProfilePage() {
                                                             key={index}
                                                             className='border rounded-lg p-3 bg-gray-50 hover:bg-gray-100 transition-colors'
                                                         >
-                                                            {attachment.type === 'image' ? (
+                                                            {['jpeg', 'jpg', 'png', 'gif', 'webp'].includes(
+                                                                attachment.type
+                                                            ) ? (
                                                                 <div className='space-y-2'>
                                                                     <img
                                                                         src={attachment.url || '/placeholder.svg'}
