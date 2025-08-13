@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Post } from '@/types';
 import { auth } from '@clerk/nextjs/server';
+import Link from 'next/link';
 
 const getTypeColor = (type: string) => {
     switch (type) {
@@ -35,7 +36,7 @@ async function getPostByUserId() {
     const { getToken } = await auth(); // await here
     const token = await getToken({ template: 'default' });
 
-    const res = await fetch(`http://localhost:3001/posts/user/my-posts`, {
+    const res = await fetch(`http://localhost:3001/posts/user/my-posts?page=1&limit=10`, {
         headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`,
@@ -101,30 +102,7 @@ export default async function ProfilePage() {
                                             <span>Joined {user.joinDate}</span>
                                         </div>
                                     </div>
-                                    {/* <Button variant='outline'>Follow</Button> */}
                                 </div>
-
-                                {/* Stats Grid */}
-                                {/* <div className='grid grid-cols-2 md:grid-cols-4 gap-4'>
-                                    <div className='text-center p-4 bg-blue-50 rounded-lg'>
-                                        <div className='text-2xl font-bold text-blue-600'>{user.stats.totalPosts}</div>
-                                        <div className='text-sm text-gray-600'>Posts</div>
-                                    </div>
-                                    <div className='text-center p-4 bg-green-50 rounded-lg'>
-                                        <div className='text-2xl font-bold text-green-600'>{user.stats.totalAnswers}</div>
-                                        <div className='text-sm text-gray-600'>Answers</div>
-                                    </div>
-                                    <div className='text-center p-4 bg-purple-50 rounded-lg'>
-                                        <div className='text-2xl font-bold text-purple-600'>{user.stats.reputation}</div>
-                                        <div className='text-sm text-gray-600'>Reputation</div>
-                                    </div>
-                                    <div className='text-center p-4 bg-orange-50 rounded-lg'>
-                                        <div className='text-2xl font-bold text-orange-600'>
-                                            {user.stats.acceptedAnswers}
-                                        </div>
-                                        <div className='text-sm text-gray-600'>Accepted</div>
-                                    </div>
-                                </div> */}
                             </div>
                         </div>
                     </CardContent>
@@ -168,9 +146,11 @@ export default async function ProfilePage() {
                                                 <Badge className={`text-xs ${getTypeColor(post.type)}`}>
                                                     {post.type.toUpperCase()}
                                                 </Badge>
-                                                <h3 className='text-lg font-semibold text-gray-900 hover:text-blue-600 cursor-pointer'>
-                                                    {post.title}
-                                                </h3>
+                                                <Link href={`/question/${post.id}`}>
+                                                    <h3 className='text-lg font-semibold text-gray-900 hover:text-[var(--primary-color-hover)] cursor-pointer'>
+                                                        {post.title}
+                                                    </h3>
+                                                </Link>
                                             </div>
                                             {post.hasAcceptedAnswer && (
                                                 <CheckCircle2 className='h-5 w-5 text-green-600 ml-2 flex-shrink-0' />

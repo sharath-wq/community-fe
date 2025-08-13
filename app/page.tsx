@@ -17,7 +17,6 @@ import {
     FileText,
     Download,
 } from 'lucide-react';
-// import { posts } from '@/constants';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth, useClerk } from '@clerk/nextjs';
@@ -26,6 +25,19 @@ import { useEffect, useState } from 'react';
 import { Post } from '@/types';
 import axios from 'axios';
 import { formatBytes } from '@/lib/utils';
+
+const getTypeColor = (type: string) => {
+    switch (type) {
+        case 'question':
+            return 'bg-blue-100 text-blue-800';
+        case 'discussion':
+            return 'bg-green-100 text-green-800';
+        case 'announcement':
+            return 'bg-purple-100 text-purple-800';
+        default:
+            return 'bg-gray-100 text-gray-800';
+    }
+};
 
 export default function QAFeedPage() {
     const { isSignedIn, getToken } = useAuth();
@@ -52,8 +64,6 @@ export default function QAFeedPage() {
     };
 
     const handleUpVote = async (postId: string) => {
-        console.log('Upvoting post:', postId);
-
         if (!isSignedIn) {
             openSignIn();
             return;
@@ -142,26 +152,6 @@ export default function QAFeedPage() {
                     </div>
                 </div>
 
-                {/* Stats Bar */}
-                {/* <div className='grid grid-cols-1 md:grid-cols-4 gap-4 mb-8'>
-                    <Card className='p-4'>
-                        <div className='text-2xl font-bold text-blue-600'>247</div>
-                        <div className='text-sm text-gray-600'>Total Questions</div>
-                    </Card>
-                    <Card className='p-4'>
-                        <div className='text-2xl font-bold text-green-600'>189</div>
-                        <div className='text-sm text-gray-600'>Answered</div>
-                    </Card>
-                    <Card className='p-4'>
-                        <div className='text-2xl font-bold text-orange-600'>58</div>
-                        <div className='text-sm text-gray-600'>Unanswered</div>
-                    </Card>
-                    <Card className='p-4'>
-                        <div className='text-2xl font-bold text-purple-600'>1.2k</div>
-                        <div className='text-sm text-gray-600'>Total Answers</div>
-                    </Card>
-                </div> */}
-
                 {/* Questions Feed */}
                 <div className='space-y-4'>
                     {posts.length &&
@@ -193,11 +183,16 @@ export default function QAFeedPage() {
                                         {/* Content Section */}
                                         <div className='flex-1'>
                                             <div className='flex items-start justify-between mb-3'>
-                                                <Link href={`/question/${post.id}`}>
-                                                    <h3 className='text-lg font-semibold text-gray-900 hover:text-[var(--primary-color-hover)] cursor-pointer'>
-                                                        {post.title}
-                                                    </h3>
-                                                </Link>
+                                                <div className='flex items-center space-x-3'>
+                                                    <Badge className={`text-xs ${getTypeColor(post.type)}`}>
+                                                        {post.type.toUpperCase()}
+                                                    </Badge>
+                                                    <Link href={`/question/${post.id}`}>
+                                                        <h3 className='text-lg font-semibold text-gray-900 hover:text-[var(--primary-color-hover)] cursor-pointer'>
+                                                            {post.title}
+                                                        </h3>
+                                                    </Link>
+                                                </div>
                                                 {post.hasAcceptedAnswer && (
                                                     <CheckCircle2 className='h-5 w-5 text-green-600 ml-2 flex-shrink-0' />
                                                 )}
@@ -302,7 +297,7 @@ export default function QAFeedPage() {
                                                 </div>
 
                                                 {/* Author Info */}
-                                                <div className='flex items-center space-x-2'>
+                                                <Link href={'/profile'} className='flex items-center space-x-2'>
                                                     <Avatar className='h-8 w-8'>
                                                         <AvatarImage
                                                             src={post.author.avatar || '/placeholder.svg'}
@@ -319,7 +314,7 @@ export default function QAFeedPage() {
                                                         <div className='font-medium text-gray-900'>{post.author.name}</div>
                                                         <div className='text-gray-500'>{post.author.role}</div>
                                                     </div>
-                                                </div>
+                                                </Link>
                                             </div>
                                         </div>
                                     </div>

@@ -7,6 +7,7 @@ import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Toaster } from 'sonner';
 
 const geistSans = Geist({
     variable: '--font-geist-sans',
@@ -80,6 +81,7 @@ export default function RootLayout({
                     {/* End */}
 
                     {children}
+                    <Toaster />
                 </body>
             </html>
         </ClerkProvider>

@@ -5,12 +5,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Plus, X, Upload, FileText, ImageIcon, Paperclip, MessageSquare, Ban } from 'lucide-react';
+import { ArrowLeft, Plus, X, Upload, FileText, ImageIcon, Paperclip, Ban, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import Link from 'next/link';
 import { RichTextEditor } from '@/components/rich-text-editor';
 import { useAuth } from '@clerk/nextjs';
 import axios from 'axios';
+import { Toaster } from '@/components/ui/sonner';
+import { toast } from 'sonner';
 
 export default function AskQuestionPage() {
     const { isSignedIn, getToken } = useAuth();
@@ -20,6 +22,7 @@ export default function AskQuestionPage() {
     const [tags, setTags] = useState<string[]>([]);
     const [attachments, setAttachments] = useState<File[]>([]);
     const [postType, setPostType] = useState<'question' | 'discussion' | 'announcement'>('question');
+    const [isLoading, setIsLoading] = useState(false);
 
     const addTag = () => {
         if (tagInput.trim() && !tags.includes(tagInput.trim()) && tags.length < 5) {
@@ -56,17 +59,27 @@ export default function AskQuestionPage() {
         return Number.parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
     };
 
+    const clearForm = () => {
+        setTitle('');
+        setContent('');
+        setPostType('question');
+        setTagInput('');
+        setTags([]);
+        setAttachments([]);
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setIsLoading(true);
 
-        const formData = new FormData();
+        let formData = new FormData();
         formData.append('title', title);
         formData.append('content', content);
         tags.forEach((tag) => formData.append('tags', tag));
         attachments.forEach((file) => formData.append('attachments', file));
 
         try {
-            const token = await getToken(); // Or from your auth provider
+            const token = await getToken();
 
             const { data } = await axios.post(`http://localhost:3001/posts`, formData, {
                 headers: {
@@ -75,9 +88,13 @@ export default function AskQuestionPage() {
                 },
             });
 
-            console.log('Post created:', data);
+            setIsLoading(false);
+            toast.success('Your question has been posted successfully!');
+            clearForm();
         } catch (err) {
             console.error('Upload failed:', err);
+            setIsLoading(false);
+            toast.error('Failed to post your question. Please try again later.');
         }
     };
 
@@ -333,18 +350,26 @@ export default function AskQuestionPage() {
                     </Card>
 
                     {/* Submit Actions */}
+
                     <div className='flex justify-between items-center pt-6'>
                         <Link href='/'>
-                            <Button type='button' variant='outline'>
+                            <Button type='button' variant='outline' disabled={isLoading}>
                                 Cancel
                             </Button>
                         </Link>
                         <Button
                             type='submit'
                             className='bg-[var(--primary-color)] hover:bg-[var(--primary-color-hover)] text-white'
-                            disabled={!title.trim() || !content.trim()}
+                            disabled={!title.trim() || !content.trim() || isLoading}
                         >
-                            Post Question
+                            {isLoading ? (
+                                <>
+                                    <Loader2 className='h-4 w-4 mr-2 animate-spin' />
+                                    Posting...
+                                </>
+                            ) : (
+                                'Post Question'
+                            )}
                         </Button>
                     </div>
                 </form>
