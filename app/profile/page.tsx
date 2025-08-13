@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Filter, Calendar, Ban, Link } from 'lucide-react';
+import { Filter, Calendar } from 'lucide-react';
 import { Post } from '@/types';
 import { auth } from '@clerk/nextjs/server';
 import PostCard from '@/components/PostCard'; // Import the reusable component
@@ -65,7 +65,7 @@ export default async function ProfilePage() {
                                 <AvatarFallback className='text-2xl'>
                                     {user.name
                                         .split(' ')
-                                        .map((n: any) => n[0])
+                                        .map((n: string) => n[0])
                                         .join('')}
                                 </AvatarFallback>
                             </Avatar>

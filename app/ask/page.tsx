@@ -5,15 +5,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Plus, X, Upload, FileText, ImageIcon, Paperclip, Ban, Loader2 } from 'lucide-react';
+import { ArrowLeft, Plus, X, Upload, FileText, ImageIcon, Paperclip, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { RichTextEditor } from '@/components/rich-text-editor';
 import { useAuth } from '@clerk/nextjs';
 import axios from 'axios';
-import { Toaster } from '@/components/ui/sonner';
+
 import { toast } from 'sonner';
 import NotAuthorized from '@/components/NotAuthorized';
+import { useRouter } from 'next/navigation';
 
 export default function AskQuestionPage() {
     const { isSignedIn, getToken } = useAuth();
@@ -24,6 +26,8 @@ export default function AskQuestionPage() {
     const [attachments, setAttachments] = useState<File[]>([]);
     const [postType, setPostType] = useState<'question' | 'discussion' | 'announcement'>('question');
     const [isLoading, setIsLoading] = useState(false);
+
+    const router = useRouter();
 
     const addTag = () => {
         if (tagInput.trim() && !tags.includes(tagInput.trim()) && tags.length < 5) {
@@ -86,7 +90,7 @@ export default function AskQuestionPage() {
         e.preventDefault();
         setIsLoading(true);
 
-        let formData = new FormData();
+        const formData = new FormData();
         formData.append('title', title);
         formData.append('content', content);
         tags.forEach((tag) => formData.append('tags', tag));
@@ -95,7 +99,7 @@ export default function AskQuestionPage() {
         try {
             const token = await getToken();
 
-            const { data } = await axios.post(`http://localhost:3001/posts`, formData, {
+            await axios.post(`http://localhost:3001/posts`, formData, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                     'Content-Type': 'multipart/form-data',
@@ -105,6 +109,7 @@ export default function AskQuestionPage() {
             setIsLoading(false);
             toast.success('Your question has been posted successfully!');
             clearForm();
+            router.push('/'); // Redirect to the home page or questions list
         } catch (err) {
             console.error('Upload failed:', err);
             setIsLoading(false);
@@ -188,7 +193,7 @@ export default function AskQuestionPage() {
                         <CardHeader>
                             <CardTitle className='text-lg'>Question Title</CardTitle>
                             <p className='text-sm text-gray-600'>
-                                Be specific and imagine you're asking a question to another person
+                                Be specific and imagine you&apos;re asking a question to another person
                             </p>
                         </CardHeader>
                         <CardContent>
@@ -313,9 +318,11 @@ export default function AskQuestionPage() {
                                                             // Image preview with thumbnail
                                                             <div className='flex gap-4 p-4'>
                                                                 <div className='flex-shrink-0'>
-                                                                    <img
+                                                                    <Image
                                                                         src={createPreviewUrl(file) || '/placeholder.svg'}
                                                                         alt={file.name}
+                                                                        width={80}
+                                                                        height={80}
                                                                         className='w-20 h-20 object-cover rounded-lg border'
                                                                     />
                                                                 </div>

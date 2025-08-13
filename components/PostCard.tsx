@@ -25,6 +25,7 @@ import {
     Trash2,
 } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useState, useCallback, useMemo, memo } from 'react';
 import { Post } from '@/types';
 import { formatBytes } from '@/lib/utils';
@@ -36,8 +37,16 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from './ui/dropdown-menu';
-import { useClerk } from '@clerk/nextjs';
-import { auth } from '@clerk/nextjs/server';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 // Helper function to check if file type is an image
 const isImageType = (type: string) => {
@@ -129,10 +138,14 @@ interface PostCardProps {
     onUpVote?: (id: string) => void;
     onDownVote?: (id: string) => void;
     onProfileClick?: () => void;
+    onDelete?: (id: string) => void;
+    setDeletePostId?: (id: string | null) => void;
     showAuthor?: boolean;
     isDetailed?: boolean;
     votingSize?: 'sm' | 'lg';
     userId?: string | null;
+    deletePostId?: string | null;
+    isDeleting?: boolean;
 }
 
 // Memoized post card component
@@ -142,16 +155,20 @@ const PostCard = memo(
         onUpVote,
         onDownVote,
         onProfileClick,
+        onDelete,
+        setDeletePostId,
         showAuthor = true,
         isDetailed = false,
         votingSize = 'sm',
         userId,
+        deletePostId,
+        isDeleting = false,
     }: PostCardProps) => {
         const handleUpVote = useCallback(() => onUpVote?.(post.id), [onUpVote, post.id]);
         const handleDownVote = useCallback(() => onDownVote?.(post.id), [onDownVote, post.id]);
-
-        console.log('post', post);
-        console.log('userId', userId);
+        const handleDelete = useCallback(() => onDelete?.(post.id), [onDelete, post.id]);
+        const handleSetDeletePostId = useCallback(() => setDeletePostId?.(post.id), [setDeletePostId, post.id]);
+        const handleCancelDelete = useCallback(() => setDeletePostId?.(null), [setDeletePostId]);
 
         const typeColor = useMemo(() => getTypeColor(post.type), [post.type]);
         const authorInitials = useMemo(
@@ -170,7 +187,7 @@ const PostCard = memo(
             size: string;
         } | null>(null);
 
-        const handleDownloadFile = useCallback((e: React.MouseEvent, attachment: any) => {
+        const handleDownloadFile = useCallback((e: React.MouseEvent, attachment: { url: string; name: string }) => {
             e.stopPropagation();
             // Create download link
             const link = document.createElement('a');
@@ -181,6 +198,13 @@ const PostCard = memo(
             link.click();
             document.body.removeChild(link);
         }, []);
+
+        // Fixed delete confirmation handler
+        const handleConfirmDelete = useCallback(() => {
+            if (deletePostId === post.id && onDelete) {
+                onDelete(post.id);
+            }
+        }, [deletePostId, post.id, onDelete]);
 
         const votingButtonClass = votingSize === 'lg' ? 'p-2 h-10 w-10' : 'p-1 h-8 w-8';
         const votingTextClass = votingSize === 'lg' ? 'text-2xl font-bold' : 'text-lg font-semibold';
@@ -278,7 +302,7 @@ const PostCard = memo(
                                                 Report Post
                                             </DropdownMenuItem>
                                             {userId === post.author.clerkId && (
-                                                <DropdownMenuItem className='text-red-600'>
+                                                <DropdownMenuItem onClick={handleSetDeletePostId} className='text-red-600'>
                                                     <Trash2 className='h-4 w-4 mr-2' />
                                                     Delete Post
                                                 </DropdownMenuItem>
@@ -338,9 +362,11 @@ const PostCard = memo(
                                                     {isImage ? (
                                                         <div className='space-y-2'>
                                                             <div className='relative'>
-                                                                <img
+                                                                <Image
                                                                     src={attachment.url || '/placeholder.svg'}
                                                                     alt={attachment.name}
+                                                                    width={128}
+                                                                    height={128}
                                                                     className={`w-full ${
                                                                         isDetailed ? 'h-32' : 'h-24'
                                                                     } object-cover rounded border`}
@@ -481,6 +507,29 @@ const PostCard = memo(
                         </div>
                     </div>
 
+                    {/* Delete Confirmation Dialog */}
+                    <AlertDialog open={deletePostId === post.id} onOpenChange={handleCancelDelete}>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Delete Post</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    Are you sure you want to delete this post? This action cannot be undone and will
+                                    permanently remove the post and all its answers.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel onClick={handleCancelDelete}>Cancel</AlertDialogCancel>
+                                <AlertDialogAction
+                                    onClick={handleConfirmDelete}
+                                    className='bg-red-600 hover:bg-red-700'
+                                    disabled={isDeleting}
+                                >
+                                    {isDeleting && deletePostId === post.id ? 'Deleting...' : 'Delete'}
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+
                     {/* Preview Modal */}
                     <Dialog open={!!previewFile} onOpenChange={() => setPreviewFile(null)}>
                         <DialogContent className='max-w-4xl max-h-[90vh] overflow-hidden'>
@@ -500,9 +549,11 @@ const PostCard = memo(
                             <div className='mt-4'>
                                 {previewFile && isImageType(previewFile.type) ? (
                                     <div className='flex flex-col items-center space-y-4'>
-                                        <img
+                                        <Image
                                             src={previewFile.url || '/placeholder.svg'}
                                             alt={previewFile.name}
+                                            width={256}
+                                            height={256}
                                             className='max-w-full max-h-[60vh] object-contain rounded-lg border'
                                         />
                                         <div className='flex items-center justify-between w-full bg-gray-50 p-3 rounded-lg'>

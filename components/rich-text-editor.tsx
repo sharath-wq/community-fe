@@ -35,7 +35,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
                 try {
                     selection.removeAllRanges();
                     selection.addRange(range);
-                } catch (e) {
+                } catch {
                     // If restoring position fails, place cursor at end
                     const newRange = document.createRange();
                     newRange.selectNodeContents(editorRef.current);

@@ -23,6 +23,8 @@ export default function QAFeedPage() {
     const router = useRouter();
     const { openSignIn } = useClerk();
     const [posts, setPosts] = useState<Post[]>([]);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [deletePostId, setDeletePostId] = useState<string | null>(null);
 
     const fetchPosts = useCallback(async () => {
         try {
@@ -36,6 +38,7 @@ export default function QAFeedPage() {
             setPosts(response.data.data);
         } catch (error) {
             console.error('Error fetching posts:', error);
+            toast.error('Failed to fetch posts. Please try again.');
         }
     }, []);
 
@@ -62,14 +65,67 @@ export default function QAFeedPage() {
                 toast.success(`Post ${direction}voted successfully!`, {
                     description: 'Your vote has been recorded.',
                 });
-            } catch (error: any) {
+            } catch (error: unknown) {
                 console.error(`Error ${direction}voting post:`, error);
+                let errorMessage = 'An unexpected error occurred.';
+                if (axios.isAxiosError(error) && error.response) {
+                    errorMessage = error.response.data.message;
+                }
                 toast.error(`Failed to ${direction}vote the post. Please try again.`, {
-                    description: error.response?.data?.message || 'An unexpected error occurred.',
+                    description: errorMessage,
                 });
             }
         },
         [isSignedIn, openSignIn, getToken, fetchPosts]
+    );
+
+    const handleDelete = useCallback(
+        async (postId: string) => {
+            console.log(`Deleting post with ID: ${postId}`);
+
+            try {
+                setIsDeleting(true);
+
+                // Get the JWT token
+                const token = await getToken({ template: 'default' });
+
+                if (!token) {
+                    throw new Error('No authentication token found');
+                }
+
+                // Make the DELETE request
+                const response = await fetch(`http://localhost:3001/posts/${postId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                    },
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Failed to delete post: ${response.status} ${response.statusText}`);
+                }
+
+                // Update the local state to remove the deleted post
+                setPosts((prevPosts) => prevPosts.filter((post) => post.id !== postId));
+
+                console.log(`Post ${postId} deleted successfully`);
+                toast.success('Post deleted successfully');
+            } catch (error) {
+                console.error('Error deleting post:', error);
+
+                // Handle different types of errors
+                if (error instanceof Error) {
+                    toast.error(`Failed to delete post: ${error.message}`);
+                } else {
+                    toast.error('An unexpected error occurred while deleting the post');
+                }
+            } finally {
+                setIsDeleting(false);
+                setDeletePostId(null);
+            }
+        },
+        [getToken]
     );
 
     const handleUpVote = useCallback(
@@ -146,6 +202,10 @@ export default function QAFeedPage() {
                                 isDetailed={false}
                                 votingSize='sm'
                                 userId={userId || null}
+                                onDelete={handleDelete}
+                                deletePostId={deletePostId}
+                                isDeleting={isDeleting}
+                                setDeletePostId={setDeletePostId}
                             />
                         ))}
                 </div>
