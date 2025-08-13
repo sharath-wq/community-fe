@@ -1,39 +1,13 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import {
-    ChevronUp,
-    ChevronDown,
-    Clock,
-    CheckCircle2,
-    MessageCircle,
-    Filter,
-    Paperclip,
-    ImageIcon,
-    FileText,
-    Download,
-    Calendar,
-} from 'lucide-react';
+import { Filter, Calendar } from 'lucide-react';
 import { Post } from '@/types';
 import { auth } from '@clerk/nextjs/server';
-import Link from 'next/link';
-
-const getTypeColor = (type: string) => {
-    switch (type) {
-        case 'question':
-            return 'bg-blue-100 text-blue-800';
-        case 'discussion':
-            return 'bg-green-100 text-green-800';
-        case 'announcement':
-            return 'bg-purple-100 text-purple-800';
-        default:
-            return 'bg-gray-100 text-gray-800';
-    }
-};
+import PostCard from '@/components/PostCard'; // Import the reusable component
 
 async function getPostByUserId() {
-    const { getToken } = await auth(); // await here
+    const { getToken } = await auth();
     const token = await getToken({ template: 'default' });
 
     const res = await fetch(`http://localhost:3001/posts/user/my-posts?page=1&limit=10`, {
@@ -65,7 +39,6 @@ async function getUser() {
     if (!res.ok) throw new Error('Failed to fetch user');
 
     const data = await res.json();
-
     return data;
 }
 
@@ -125,137 +98,14 @@ export default async function ProfilePage() {
                 {/* Posts Feed */}
                 <div className='space-y-4'>
                     {userPosts.map((post) => (
-                        <Card key={post.id} className='hover:shadow-md transition-shadow'>
-                            <CardContent className='p-6'>
-                                <div className='flex space-x-4'>
-                                    {/* Voting Section */}
-                                    <div className='flex flex-col items-center space-y-1 min-w-[60px]'>
-                                        <Button variant='ghost' size='sm' className='p-1 h-8 w-8'>
-                                            <ChevronUp className='h-4 w-4' />
-                                        </Button>
-                                        <span className='text-lg font-semibold text-gray-700'>{post.votes}</span>
-                                        <Button variant='ghost' size='sm' className='p-1 h-8 w-8'>
-                                            <ChevronDown className='h-4 w-4' />
-                                        </Button>
-                                    </div>
-
-                                    {/* Content Section */}
-                                    <div className='flex-1'>
-                                        <div className='flex items-start justify-between mb-3'>
-                                            <div className='flex items-center space-x-3'>
-                                                <Badge className={`text-xs ${getTypeColor(post.type)}`}>
-                                                    {post.type.toUpperCase()}
-                                                </Badge>
-                                                <Link href={`/question/${post.id}`}>
-                                                    <h3 className='text-lg font-semibold text-gray-900 hover:text-[var(--primary-color-hover)] cursor-pointer'>
-                                                        {post.title}
-                                                    </h3>
-                                                </Link>
-                                            </div>
-                                            {post.hasAcceptedAnswer && (
-                                                <CheckCircle2 className='h-5 w-5 text-green-600 ml-2 flex-shrink-0' />
-                                            )}
-                                        </div>
-
-                                        <p className='text-gray-600 mb-4 line-clamp-2'>{post.content}</p>
-
-                                        {post.attachments && post.attachments.length > 0 && (
-                                            <div className='mb-4'>
-                                                <div className='flex items-center gap-2 mb-3'>
-                                                    <Paperclip className='h-4 w-4 text-gray-500' />
-                                                    <span className='text-sm font-medium text-gray-700'>
-                                                        {post.attachments.length} attachment
-                                                        {post.attachments.length > 1 ? 's' : ''}
-                                                    </span>
-                                                </div>
-                                                <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3'>
-                                                    {post.attachments.map((attachment, index) => (
-                                                        <div
-                                                            key={index}
-                                                            className='border rounded-lg p-3 bg-gray-50 hover:bg-gray-100 transition-colors'
-                                                        >
-                                                            {['jpeg', 'jpg', 'png', 'gif', 'webp'].includes(
-                                                                attachment.type
-                                                            ) ? (
-                                                                <div className='space-y-2'>
-                                                                    <img
-                                                                        src={attachment.url || '/placeholder.svg'}
-                                                                        alt={attachment.name}
-                                                                        className='w-full h-24 object-cover rounded border'
-                                                                    />
-                                                                    <div className='flex items-center justify-between'>
-                                                                        <div className='flex items-center gap-2 min-w-0'>
-                                                                            <ImageIcon className='h-4 w-4 text-blue-600 flex-shrink-0' />
-                                                                            <span className='text-sm font-medium text-gray-700 truncate'>
-                                                                                {attachment.name}
-                                                                            </span>
-                                                                        </div>
-                                                                        <Button
-                                                                            variant='ghost'
-                                                                            size='sm'
-                                                                            className='p-1 h-6 w-6 flex-shrink-0'
-                                                                        >
-                                                                            <Download className='h-3 w-3' />
-                                                                        </Button>
-                                                                    </div>
-                                                                    <div className='text-xs text-gray-500'>
-                                                                        {attachment.size}
-                                                                    </div>
-                                                                </div>
-                                                            ) : (
-                                                                <div className='flex items-center justify-between'>
-                                                                    <div className='flex items-center gap-2 min-w-0'>
-                                                                        <FileText className='h-4 w-4 text-gray-600 flex-shrink-0' />
-                                                                        <div className='min-w-0'>
-                                                                            <div className='text-sm font-medium text-gray-700 truncate'>
-                                                                                {attachment.name}
-                                                                            </div>
-                                                                            <div className='text-xs text-gray-500'>
-                                                                                {attachment.size}
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                    <Button
-                                                                        variant='ghost'
-                                                                        size='sm'
-                                                                        className='p-1 h-6 w-6 flex-shrink-0'
-                                                                    >
-                                                                        <Download className='h-3 w-3' />
-                                                                    </Button>
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        )}
-
-                                        {/* Tags */}
-                                        <div className='flex flex-wrap gap-2 mb-4'>
-                                            {post.tags.map((tag) => (
-                                                <Badge key={tag} variant='secondary' className='text-xs'>
-                                                    {tag}
-                                                </Badge>
-                                            ))}
-                                        </div>
-
-                                        {/* Meta Information */}
-                                        <div className='flex items-center justify-between'>
-                                            <div className='flex items-center space-x-4 text-sm text-gray-500'>
-                                                <div className='flex items-center space-x-1'>
-                                                    <MessageCircle className='h-4 w-4' />
-                                                    <span>{post.answers} answers</span>
-                                                </div>
-                                                <div className='flex items-center space-x-1'>
-                                                    <Clock className='h-4 w-4' />
-                                                    <span>{post.timestamp}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
+                        <PostCard
+                            key={post.id}
+                            post={post}
+                            showAuthor={false} // Don't show author since it's the profile owner
+                            isDetailed={false}
+                            votingSize='sm'
+                            // No voting handlers since this is profile view (read-only)
+                        />
                     ))}
                 </div>
 
