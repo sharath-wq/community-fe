@@ -6,6 +6,7 @@ import { Post } from '@/types';
 import { auth } from '@clerk/nextjs/server';
 import PostCard from '@/components/PostCard'; // Import the reusable component
 import NotAuthorized from '@/components/NotAuthorized';
+import PostFilter from '@/components/PostFilter';
 
 async function getPostByUserId() {
     const { getToken } = await auth();
@@ -53,6 +54,10 @@ export default async function ProfilePage() {
     const userPosts = await getPostByUserId();
     const user = await getUser(userId);
 
+    const handleFilterChange = (filters: any) => {
+        console.log('Filters changed:', filters);
+    };
+
     return (
         <div className='min-h-screen bg-gray-50'>
             <div className='max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
@@ -93,10 +98,7 @@ export default async function ProfilePage() {
                         <p className='text-gray-600 mt-1'>{userPosts.length} posts found</p>
                     </div>
                     <div className='flex items-center space-x-3'>
-                        <Button variant='outline' size='sm'>
-                            <Filter className='h-4 w-4 mr-2' />
-                            Filter
-                        </Button>
+                        <PostFilter showAuthorFilter={false} />
                     </div>
                 </div>
 

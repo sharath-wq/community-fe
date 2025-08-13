@@ -9,6 +9,7 @@ import { Post } from '@/types';
 import axios from 'axios';
 import { toast } from 'sonner';
 import PostCard from '@/components/PostCard'; // Import the reusable component
+import PostFilter from '@/components/PostFilter';
 
 // Create axios instance outside component to avoid recreation
 const axiosInstance = axios.create({
@@ -174,10 +175,7 @@ export default function QAFeedPage() {
                         <p className='text-gray-600 mt-1'>Ask questions and share knowledge with your team</p>
                     </div>
                     <div className='flex items-center space-x-3'>
-                        <Button variant='outline' size='sm'>
-                            <Filter className='h-4 w-4 mr-2' />
-                            Filter
-                        </Button>
+                        <PostFilter showAuthorFilter={false} />
                         <Button
                             onClick={handleAskButtonClick}
                             className='bg-[var(--primary-color)] hover:bg-[var(--primary-color-hover)]'
