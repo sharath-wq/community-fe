@@ -301,3 +301,26 @@ export const answers = [
         attachments: [],
     },
 ];
+
+export const sampleComments = [
+    {
+        id: 1,
+        answerId: 1,
+        content: 'Thanks @mike.rodriguez! This worked perfectly. I was indeed missing the intermediate certificate.',
+        author: {
+            name: 'Sarah Chen',
+            avatar: '/professional-woman-diverse.png',
+        },
+        timestamp: '30 minutes ago',
+    },
+    {
+        id: 2,
+        answerId: 1,
+        content: '@sarah.chen glad I could help! SSL certificate chains can be tricky.',
+        author: {
+            name: 'Mike Rodriguez',
+            avatar: '/professional-man.png',
+        },
+        timestamp: '25 minutes ago',
+    },
+];
