@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Toaster } from 'sonner';
+import NotificationsDropdown from '@/components/notification-dropdown';
 
 const geistSans = Geist({
     variable: '--font-geist-sans',
@@ -72,6 +73,7 @@ export default function RootLayout({
                                         </SignUpButton>
                                     </SignedOut>
                                     <SignedIn>
+                                        <NotificationsDropdown />
                                         <UserButton />
                                     </SignedIn>
                                 </div>
